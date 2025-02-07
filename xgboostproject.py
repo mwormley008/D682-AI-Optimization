@@ -6,14 +6,14 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_percentage_error
 
 # Load and preprocess the data
-# Replace 'data.csv' with the actual dataset file path
 data = pd.read_csv('modules/data.csv')
 # Display basic info about the dataset
 print(data.head())
 
-# Feature selection (replace with relevant column names)
+# feature selections / column heads
 features = ['tempmax', 'tempmin', 'humidity', 'precip']
-target = 'Health_Risk_Score'  # Replace with actual target variable
+# variable that is going to be predicted
+target = 'Health_Risk_Score'  
 
 # Prepare the data for training
 X = data[features]
@@ -43,4 +43,3 @@ print(f"Mean Absolute Percentage Error (MAPE): {mape}")
 import joblib
 joblib.dump(model, 'xgboost_model.pkl')
 
-# Add comments and explanation for every code section
