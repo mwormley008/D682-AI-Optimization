@@ -7,13 +7,13 @@ from sklearn.metrics import mean_squared_error, mean_absolute_percentage_error
 
 # Load and preprocess the data
 # Replace 'data.csv' with the actual dataset file path
-data = pd.read_csv('data.csv')
+data = pd.read_csv('modules/data.csv')
 # Display basic info about the dataset
 print(data.head())
 
 # Feature selection (replace with relevant column names)
 features = ['tempmax', 'tempmin', 'humidity', 'precip']
-target = 'health_risk_score'  # Replace with actual target variable
+target = 'Health_Risk_Score'  # Replace with actual target variable
 
 # Prepare the data for training
 X = data[features]
