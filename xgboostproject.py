@@ -31,9 +31,9 @@ X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_
 
 # Define hyperparameter grid
 param_grid = {
-    'n_estimators': [100, 200, 500],
-    'learning_rate': [0.01, 0.1, 0.2],
-    'max_depth': [3, 6, 9]
+    'n_estimators': [100, 200, 300, 500],
+    'learning_rate': [0.01, 0.05, 0.1, 0.15, 0.2],
+    'max_depth': [3, 4, 5, 6, 9]
 }
 
 # Initialize XGBRegressor with eval_metric and early stopping rounds
@@ -49,7 +49,7 @@ grid_search.fit(X_train, y_train)
 best_model = XGBRegressor(
     **grid_search.best_params_,
     eval_metric="rmse",  
-    early_stopping_rounds=10  
+    early_stopping_rounds=50  
 )
 # print(type(best_model))
 # print(best_model.get_params())
@@ -57,7 +57,7 @@ best_model = XGBRegressor(
 
 # Apply Regularization
 
-best_model.set_params(reg_alpha=0.1, reg_lambda=0.1) 
+best_model.set_params(reg_alpha=0.05, reg_lambda=0.05) 
 
 # Train the model 
 best_model.fit(
@@ -78,7 +78,7 @@ stacked_model = StackingRegressor(estimators=base_models, final_estimator=XGBReg
 stacked_model.fit(X_train, y_train)
 
 # Bagging: Using multiple XGBoost models
-bagging_model = BaggingRegressor(estimator=XGBRegressor(n_estimators=100), n_estimators=10)
+bagging_model = BaggingRegressor(estimator=XGBRegressor(n_estimators=200), n_estimators=2)
 bagging_model.fit(X_train, y_train)
 
 # Evaluate Optimized Models
