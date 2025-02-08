@@ -37,20 +37,35 @@ param_grid = {
     'max_depth': [3, 6, 9]
 }
 
+# Initialize XGBRegressor with eval_metric and early stopping rounds
+base_model = XGBRegressor(
+    eval_metric="rmse",  # ✅ Move eval_metric here
+)
+
 # Perform Grid Search to find the best parameters
-grid_search = GridSearchCV(XGBRegressor(), param_grid, scoring='neg_mean_squared_error', cv=5)
+grid_search = GridSearchCV(base_model, param_grid, scoring='neg_mean_squared_error', cv=5)
 grid_search.fit(X_train, y_train)
 
 # Retrieve the best model from Grid Search
-best_model = grid_search.best_estimator_
+best_model = XGBRegressor(
+    **grid_search.best_params_,
+    eval_metric="rmse",  # ✅ Must be set here for XGBoost 2.x
+    early_stopping_rounds=10  # ✅ Must be set here, not in .fit()
+)
+# print(type(best_model))
+# print(best_model.get_params())
 
 
 # Apply Regularization
 
 best_model.set_params(reg_alpha=0.1, reg_lambda=0.1)  # L1 (Alpha) and L2 (Lambda) Regularization
 
-# Train the model with early stopping
-best_model.fit(X_train, y_train, eval_set=[(X_test, y_test)], early_stopping_rounds=50, verbose=True)
+# Train the model (Now `eval_metric` and `early_stopping_rounds` are already set)
+best_model.fit(
+    X_train, y_train,
+    eval_set=[(X_test, y_test)],  # Ensure validation set is provided
+    verbose=False  
+)
 
 
 # Ensemble Learning Techniques
@@ -65,7 +80,7 @@ stacked_model = StackingRegressor(estimators=base_models, final_estimator=XGBReg
 stacked_model.fit(X_train, y_train)
 
 # Bagging: Using multiple XGBoost models
-bagging_model = BaggingRegressor(base_estimator=XGBRegressor(n_estimators=100), n_estimators=10)
+bagging_model = BaggingRegressor(estimator=XGBRegressor(n_estimators=100), n_estimators=10)
 bagging_model.fit(X_train, y_train)
 
 # Evaluate Optimized Models
