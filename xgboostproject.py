@@ -26,9 +26,9 @@ y = data[target]
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 
 
-# ---------------------------- #
-# 1. Hyperparameter Optimization
-# ---------------------------- #
+
+# Hyperparameter Optimization
+
 
 # Define hyperparameter grid
 param_grid = {
@@ -44,17 +44,17 @@ grid_search.fit(X_train, y_train)
 # Retrieve the best model from Grid Search
 best_model = grid_search.best_estimator_
 
-# ---------------------------- #
-# 2. Apply Regularization (L1 & L2)
-# ---------------------------- #
+
+# Apply Regularization
+
 best_model.set_params(reg_alpha=0.1, reg_lambda=0.1)  # L1 (Alpha) and L2 (Lambda) Regularization
 
 # Train the model with early stopping
 best_model.fit(X_train, y_train, eval_set=[(X_test, y_test)], early_stopping_rounds=50, verbose=True)
 
-# ---------------------------- #
-# 3. Ensemble Learning Techniques
-# ---------------------------- #
+
+# Ensemble Learning Techniques
+
 
 # Stacking: Combining XGBoost with Random Forest
 base_models = [
@@ -68,9 +68,7 @@ stacked_model.fit(X_train, y_train)
 bagging_model = BaggingRegressor(base_estimator=XGBRegressor(n_estimators=100), n_estimators=10)
 bagging_model.fit(X_train, y_train)
 
-# ---------------------------- #
-# 4. Evaluate Optimized Models
-# ---------------------------- #
+# Evaluate Optimized Models
 
 # Make predictions
 y_pred_optimized = best_model.predict(X_test)
@@ -93,9 +91,8 @@ print(f"Optimized XGBoost - RMSE: {rmse_optimized}, MAPE: {mape_optimized}")
 print(f"Stacked Model - RMSE: {rmse_stacked}, MAPE: {mape_stacked}")
 print(f"Bagging Model - RMSE: {rmse_bagging}, MAPE: {mape_bagging}")
 
-# ---------------------------- #
-# 5. Save Best Model for Future Use
-# ---------------------------- #
+# Save Best Model for Future Use
+
 joblib.dump(best_model, 'xgboost_optimized_model.pkl')
 
 print("Model training and optimization complete. Best model saved as 'xgboost_optimized_model.pkl'.")
