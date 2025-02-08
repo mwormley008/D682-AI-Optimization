@@ -1,4 +1,3 @@
-# Import necessary libraries
 import pandas as pd
 import numpy as np
 import joblib
@@ -28,7 +27,7 @@ X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_
 
 
 # Hyperparameter Optimization
-
+# Hyperparameter optimization is going to happen using a grid search
 
 # Define hyperparameter grid
 param_grid = {
@@ -39,18 +38,18 @@ param_grid = {
 
 # Initialize XGBRegressor with eval_metric and early stopping rounds
 base_model = XGBRegressor(
-    eval_metric="rmse",  # ✅ Move eval_metric here
+    eval_metric="rmse",  
 )
 
 # Perform Grid Search to find the best parameters
 grid_search = GridSearchCV(base_model, param_grid, scoring='neg_mean_squared_error', cv=5)
 grid_search.fit(X_train, y_train)
 
-# Retrieve the best model from Grid Search
+# Retrieve the best model from Grid Search, uses early stopping to efficiently evaluate models
 best_model = XGBRegressor(
     **grid_search.best_params_,
-    eval_metric="rmse",  # ✅ Must be set here for XGBoost 2.x
-    early_stopping_rounds=10  # ✅ Must be set here, not in .fit()
+    eval_metric="rmse",  
+    early_stopping_rounds=10  
 )
 # print(type(best_model))
 # print(best_model.get_params())
@@ -58,18 +57,17 @@ best_model = XGBRegressor(
 
 # Apply Regularization
 
-best_model.set_params(reg_alpha=0.1, reg_lambda=0.1)  # L1 (Alpha) and L2 (Lambda) Regularization
+best_model.set_params(reg_alpha=0.1, reg_lambda=0.1) 
 
-# Train the model (Now `eval_metric` and `early_stopping_rounds` are already set)
+# Train the model 
 best_model.fit(
     X_train, y_train,
-    eval_set=[(X_test, y_test)],  # Ensure validation set is provided
+    eval_set=[(X_test, y_test)], 
     verbose=False  
 )
 
 
 # Ensemble Learning Techniques
-
 
 # Stacking: Combining XGBoost with Random Forest
 base_models = [
