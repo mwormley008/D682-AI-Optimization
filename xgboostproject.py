@@ -12,8 +12,9 @@ data = pd.read_csv('modules/data.csv')
 # Display basic info about the dataset
 print(data.head())
 
-# feature selections / column heads
-features = ['tempmax', 'tempmin', 'humidity', 'precip']
+# Select all numeric columns (excluding datetimeEpoch and target variable)
+features = [col for col in data.select_dtypes(include=[np.number]).columns if col not in ['datetimeEpoch', 'Health_Risk_Score']]
+
 # variable that is going to be predicted
 target = 'Health_Risk_Score'  
 
