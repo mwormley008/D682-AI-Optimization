@@ -10,27 +10,36 @@ best_model = joblib.load('xgboost_optimized_model.pkl')
 data = pd.read_csv('modules/data.csv')
 
 # Ensure the feature names match those used in training
-expected_num_features = best_model.feature_importances_.shape[0]
+model_features = best_model.get_booster().feature_names
 all_columns = list(data.columns)
 
+
 # Select only the features that were used in model training
-features = all_columns[:expected_num_features]  # Adjusted to match model input
-X = data[features]
+if set(model_features).issubset(set(all_columns)):
+    X = data[model_features]
+else:
+    raise ValueError("Dataset does not contain the expected features used in training.")
 
 # 1️⃣ **Feature Importance from XGBoost**
 feature_importance = best_model.feature_importances_
 
 # Convert to DataFrame for better readability
 importance_df = pd.DataFrame({
-    'Feature': features,  # Ensuring the correct number of features
+    'Feature': model_features,
     'Importance': feature_importance
-})
-
-# Sort by importance
-importance_df = importance_df.sort_values(by='Importance', ascending=False)
+}).sort_values(by='Importance', ascending=False)
 
 # Display feature importance
-print("\nXGBoost Feature Importance:\n", importance_df)
+print("\n🔍 XGBoost Feature Importance:\n", importance_df)
+
+# Plot feature importance
+plt.figure(figsize=(10, 6))
+plt.barh(importance_df['Feature'], importance_df['Importance'], color='blue')
+plt.xlabel('Importance')
+plt.ylabel('Feature')
+plt.title('XGBoost Feature Importance')
+plt.gca().invert_yaxis()  # Flip to show the most important features on top
+plt.show()
 
 # 2️⃣ **SHAP Value Analysis**
 # Explain the model’s predictions using SHAP values
@@ -40,9 +49,14 @@ shap_values = explainer(X)
 # Visualizing SHAP Summary Plot
 shap.summary_plot(shap_values, X)
 
+# 3️⃣ **Dependence Plots for Key Features**
+# Show how much Heat Index and Wind Gust influence Health Risk Score
+shap.dependence_plot("Heat_Index", shap_values.values, X, interaction_index=None)
+shap.dependence_plot("windgust", shap_values.values, X, interaction_index=None)
+
 # Save SHAP values if needed for report
-shap_df = pd.DataFrame(shap_values.values, columns=features)
+shap_df = pd.DataFrame(shap_values.values, columns=model_features)
 shap_df.to_csv("shap_values.csv", index=False)
 
 # Display first few rows of SHAP values
-print("\nSample SHAP Values:\n", shap_df.head())
+print("\n📊 Sample SHAP Values:\n", shap_df.head())

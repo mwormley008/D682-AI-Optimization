@@ -11,7 +11,7 @@ print(f"Dataset shape: {data.shape}")
 print("\nMissing values per column:\n", data.isnull().sum())
 
 # Select new key features
-key_variables = ["Heat_Index", "windgust", "Health_Risk_Score"]
+key_variables = ["Heat_Index", "windgust", "Health_Risk_Score", "Severity_Score"]
 
 # **Summary Statistics**
 print("\nSummary Statistics:\n", data[key_variables].describe())
